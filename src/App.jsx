@@ -1,110 +1,29 @@
-/*
-import Header from './components/Header'
-import TAWBA from './assets/TAWBA.png'
-import { useState } from 'react'
-
-function App() {
-  const titre =""; // Tu peux changer cette variable dynamiquement
-  
- 
-  return (
-    <div>
-      <Header TAWBA={titre} />
-      <div>
-        <img src={TAWBA} alt="Mosquée" width={1000} />
-        <h2>{titre}</h2>
-        <p> Dons pour notre nouveau Mosquée</p>
-      </div>
-    </div>
-  )
-}
-
-export default App
-*/
-/*
-import Header from './components/Header';
-import TAWBA from './assets/TAWBA.png'
-
-function App() {
-  // Tu changes juste ce chiffre manuellement toutes les 3-4 jours 👇
-  const donsCollectes = 154750; // en euros
-  const objectif = 500000; // en euros
-  const pourcentage = (donsCollectes / objectif) * 100;
-
-  return (
-    
-    
-    <div style={{ padding: '20px' }}>
-      <Header nomMosquee="Mosquée Tawba" />
-      <img src={TAWBA} alt="Mosquée" width={1000} />
-      
-      <h2>PROJET DE CONSTRUCTION DE NOTRE NOUVELLE MOSQUÉE</h2>
-      
-      <p>
-        "Ensemble, continuons à bâtir notre maison d'ici-bas pour préparer notre demeure de l'au-delà. 
-        Vos dons font grandir ce noble projet !"
-      </p>
-      
-      <p>BarakAllahoufikoum pour votre immense générosité. Chaque pierre compte !</p>
-      
-      <p>
-        "Chaque don nous rapproche de notre future mosquée. Continuons cet élan de générosité, 
-        pour nous et les générations futures !"
-      </p>
-      
-      {/* PETIT ESPACE POUR LES DONS - Bien visible 
-      
-      <div style={{
-        backgroundColor: '#fff',
-        border: '2px solid #1a472a',
-        borderRadius: '15px',
-        padding: '20px',
-        margin: '30px auto',
-        maxWidth: '400px',
-        textAlign: 'center',
-        boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
-      }}>
-        <h3 style={{ color: '#1a472a', marginBottom: '15px' }}> DONS COLLECTÉS</h3>
-        <p style={{ fontSize: '32px', fontWeight: 'bold', color: '#2e7d32', margin: '10px 0' }}>
-          {donsCollectes.toLocaleString('fr-FR')} €
-        </p>
-        <p>Objectif : {objectif.toLocaleString('fr-FR')} €</p>
-        <div style={{
-          backgroundColor: '#e0e0e0',
-          borderRadius: '10px',
-          height: '20px',
-          marginTop: '15px'
-        }}>
-          <div style={{
-            backgroundColor: '#4caf50',
-            borderRadius: '10px',
-            height: '20px',
-            width: `${pourcentage}%`,
-            transition: 'width 0.5s'
-          }}></div>
-        </div>
-        <p style={{ marginTop: '10px', fontWeight: 'bold' }}>
-          {pourcentage.toFixed(1)}% atteint
-        </p>
-      </div>
-      
-      <h3>Dons pour notre nouvelle Mosquée</h3>
-    </div>
-  );
-}
-
-export default App;*/
 
 import { useState, useEffect } from 'react';
 import Header from './components/Header';
 import FullscreenButton from './components/Fullscreen';
 
+
+
+
+//Cette partie sert à stocker les données des histogrammes et à calculer les totaux (total collecté + objectif global).
+const categories = [
+  { id: 1, nom: "Achat terrain", valeur: 130000, objectif: 130000, actif: true, couleur: "#4caf50" },
+  { id: 2, nom: "Dépollution", valeur: 12000, objectif: 200000, actif: true, couleur: "#ff9800" },
+  { id: 3, nom: "Gross volume(1)", valeur: 0, objectif: 300000, actif: false, couleur: "#9e9e9e" },
+  { id: 4, nom: "Gross volume(2)", valeur: 0, objectif: 300000, actif: false, couleur: "#9e9e9e" }
+];
+
+const totalCollecte = categories.filter(cat => cat.actif).reduce((sum, cat) => sum + cat.valeur, 0);
+const objectifGlobal = categories.filter(cat => cat.actif).reduce((sum, cat) => sum + cat.objectif, 0);
+
 function App() {
-  const donsCollectes = 275545.76;
+  const donsCollectes = 275549.76;
   const objectif = 700000;
   const pourcentage = (donsCollectes / objectif) * 100;
 
   // Messages qui changent toutes les 20 secondes (français ↔ arabe)
+
   const messages = [
     { texte: " Qu'Allah accepte vos dons - تَقَبَّلَ اللَّهُ مِنْكُمْ", langue: "français" },
     { texte: " Bâtissons ensemble notre future mosquée - لِنَبْنِ مَعًا مَسْجِدَنَا الْمُسْتَقْبَلِيَّ", langue: "français" },
@@ -146,64 +65,7 @@ function App() {
     }}>
       <FullscreenButton />
       
-      {/* En-tête avec le nom de la mosquée */}
-      <Header nomMosquee="🕌 Mosquée Tawba - مسجد توبة" />
-
       
-      {/* Heure en haut à droite (style télé) */}
-
-      {/* Dans un premier temps j'aiutilisé directement fontSize mais Sur téléphone, 36px est trop grand 
-      et prend trop de place. clamp() adapte la taille */}
-
-      {/* ==== Premier bloc que j'ai creé indipendament de la date =========
-
-      <div style={{//position: 'fixed', {/*j'ai supprimé les trois ligne pour les remplacer par autre 
-        // ligne qui pemet d'avoir lhure a droite et scroll avec l'ecran}
-        
-        //top: '20px',
-        //right: '50px',
-        alignSelf: 'flex-end',    // ← AJOUTÉ : aligne à droite <- AVEC c'est deux ligne permettent de scroller 
-        marginRight: '30px',      // ← AJOUTÉ : marge à droite
-        fontWeight: 'bold',
-        fontSize: 'clamp( 18px, 3.6vw, 38px)',
-        color: '#5a7c5e',
-        fontFamily: 'monospace'
-      }}>
-        {heureActuelle.toLocaleTimeString('fr-FR')}  
-      </div> 
-      */}
-
-      {/* date en haut à gauchee (style télé) */}
-
-      {/*======= Premier bloc que j'ai crée pour la date indipendament de l'heur=======
-      <div style={{
-        //position: 'fixed',
-        //top: '20px',
-        //left: '30px',
-        fontWeight: 'bold',
-        alignSelf: 'flex-start',    // ← AJOUTÉ : aligne à gauche
-        marginLeft: '30px',       // ← AJOUTÉ : marge à gauche
-        marginTop: '10px',
-        fontSize: 'clamp( 18px, 3.6vw, 38px)',
-        color: '#5a7c5e',
-        fontFamily: 'monospace'
-      }}>
-        {new Intl.DateTimeFormat('fr-FR',
-        {
-          day : 'numeric',
-          month : 'long',
-          year : 'numeric'
-        }).format(heureActuelle)
-        }
-
-       {/* {heureActuelle.toLocaleDateString('fr-FR')} = cette forme me donne juste j/m/a mais avec cette forme que je vais utiliser 
-       va me donner j m a = plus lisible et plus esthétique}
-       
-      </div> 
-*/}
-
-{/* Dans un second temps j'ai décidé de regrouper la date et l'heur
- dans un mem bloc pour assurer leur alignement et pour la lisibilité*/}
 
 {/* ===== CONTENEUR PARENT (prépare l'espace) ===== */}
 <div style={{
@@ -273,6 +135,7 @@ function App() {
       </h1>
 
       {/* Première citation */}
+      {/*
       <p style={{
         fontSize: 'clamp(16px, 3vw, 38px)',
         fontWeight: 'bold',
@@ -287,8 +150,9 @@ function App() {
         "Ensemble, continuons à bâtir notre maison d'ici-bas pour préparer notre demeure de l'au-delà. 
         Vos dons font grandir ce noble projet !"
       </p>
-
+      */}
       {/* BarakAllahoufikoum */}
+      {/*
       <p style={{
         fontSize: 'clamp(18px, 2.8vw, 30px)',
         fontWeight: 'bold',
@@ -298,8 +162,9 @@ function App() {
       }}>
         BarakAllahoufikoum pour votre immense générosité. Chaque pierre compte !
       </p>
-
+      */}
       {/* Deuxième citation */}
+      {/*
       <p style={{
         fontSize: 'clamp(16px, 3vw, 30px)',
         fontWeight: 'bold',
@@ -314,7 +179,7 @@ function App() {
         "Chaque don nous rapproche de notre future mosquée. Continuons cet élan de générosité, 
         pour nous et les générations futures !"
       </p>
-
+      */}
       {/* 🎯 MESSAGE QUI CHANGE TOUTES LES 20 SECONDES (Français ↔ Arabe) */}
       <div style={{
         backgroundColor: '#e8dcc8',
@@ -444,7 +309,92 @@ function App() {
           {pourcentage.toFixed(1)}% de l'objectif atteint
         </p>*/}
       </div>
-          
+
+
+          {/* ===== HISTOGRAMMES VERTICAUX ===== */}
+        <div style={{
+          width: '100%',
+          maxWidth: '800px',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'flex-end',
+          gap: '20px',
+          height: '300px',
+          padding: '10px 20px',
+          backgroundColor: '#fff8ed',
+          borderRadius: '15px',
+          border: '2px solid #c4a86b'
+        }}>
+
+        {categories.map((cat) => {
+        const pourcentage = cat.actif ? Math.min((cat.valeur / cat.objectif) * 100, 100) : 0;
+    
+    // Hauteur de la barre (max 250px)
+        const hauteurBarre = cat.actif ? (pourcentage / 100) * 250 : 20;
+    
+    return (
+      <div key={cat.id} style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        flex: 1,
+        height: '100%',
+        justifyContent: 'flex-end',
+        opacity: cat.actif ? 1 : 0.5
+      }}>
+        {/* Valeur au-dessus de la barre */}
+        <div style={{
+          fontSize: 'clamp(12px, 1.5vw, 16px)',
+          fontWeight: 'bold',
+          color: cat.actif ? '#2c3e2f' : '#9e9e9e',
+          marginBottom: '5px'
+        }}>
+          {cat.actif ? `${cat.valeur.toLocaleString('fr-FR')}€` : '?'}
+        </div>
+
+        {/* Barre verticale */}
+        <div style={{
+          width: 'clamp(40px, 6vw, 80px)',
+          height: `${hauteurBarre}px`,
+          backgroundColor: cat.actif ? cat.couleur : '#e0e0e0',
+          borderRadius: '8px 8px 0 0',
+          transition: 'height 0.8s ease-in-out',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'white',
+          fontWeight: 'bold',
+          fontSize: 'clamp(10px, 1.2vw, 14px)',
+          minHeight: '20px'
+        }}>
+          {cat.actif ? `${pourcentage.toFixed(0)}%` : '?'}
+        </div>
+
+        {/* Nom de la catégorie */}
+        <div style={{
+          fontSize: 'clamp(10px, 1.2vw, 14px)',
+          fontWeight: 'bold',
+          color: cat.actif ? '#2c3e2f' : '#9e9e9e',
+          marginTop: '8px',
+          textAlign: 'center'
+        }}>
+          {cat.nom}
+        </div>
+
+        {/* Objectif */}
+        <div style={{
+          fontSize: 'clamp(8px, 1vw, 12px)',
+          color: '#999',
+          marginTop: '2px'
+        }}>
+          {cat.actif ? `Obj: ${cat.objectif.toLocaleString('fr-FR')}€` : 'En attente'}
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+
       {/* Bas de page */}
       <p style={{
         fontSize: '16px',
@@ -455,6 +405,7 @@ function App() {
       }}>
         {/*💚 Dons pour notre nouvelle Mosquée - التبرعات لمسجدنا الجديد 💚*/}
       </p>
+      
     </div>
   );
   
